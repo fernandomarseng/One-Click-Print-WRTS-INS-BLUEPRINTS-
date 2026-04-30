@@ -46,7 +46,7 @@ from pathlib import Path
 PRINT_FOLDER = Path(r"C:\path\to\your\print-queue-folder")
 
 # None = Windows default printer; otherwise exact name from Settings → Printers.
-PRINTER_NAME: str | None = "TOSHIBA e-STUDIO3518A NEW"
+PRINTER_NAME: str | None = "TOSHIBA e-STUDIO3518a NEW"
 
 # SumatraPDF: https://www.sumatrapdfreader.org/download-free-pdf-viewer
 # Common installs:
@@ -127,6 +127,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  #UI elemen
         "--pick",
         action="store_true",
         help="Open a folder picker dialog instead of using a path (ignored if FOLDER is given).",
+    )
+    # Explorer can pass --run through some context-menu launch paths.
+    # Keep this hidden and harmless so launches do not fail on unknown args.
+    parser.add_argument("--run", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--install-context",
+        action="store_true",
+        help="Install Explorer 'Show more options' entry: ONE-CLICK-PRINT-TEST.",
+    )
+    parser.add_argument(
+        "--uninstall-context",
+        action="store_true",
+        help="Remove Explorer 'Show more options' entry: ONE-CLICK-PRINT-TEST.",
     )
     return parser.parse_args(argv)
 #
@@ -512,6 +525,53 @@ def create_scaled_pdf(input_path: Path, scale: float) -> Path:
 
     return out_path
 
+
+def install_context_menu() -> int:
+    """Install Explorer context-menu entry for folder background."""
+    menu_key = r"HKCU\Software\Classes\Directory\Background\shell\ONE-CLICK-PRINT-TEST"
+    launcher = (Path(__file__).resolve().parent / "Run One-Click Print.bat").resolve()
+    if not launcher.is_file():
+        print(f"Launcher not found: {launcher}", file=sys.stderr)
+        return 1
+
+    command_value = f'cmd.exe /c ""{launcher}" "%V""'
+    commands = [
+        ["reg", "add", menu_key, "/ve", "/d", "ONE-CLICK-PRINT-TEST", "/f"],
+        ["reg", "add", menu_key, "/v", "Icon", "/d", "imageres.dll,-5324", "/f"],
+        ["reg", "add", f"{menu_key}\\command", "/ve", "/d", command_value, "/f"],
+    ]
+
+    for cmd in commands:
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+            print("Failed to install context-menu entry.", file=sys.stderr)
+            if result.stderr.strip():
+                print(result.stderr.strip(), file=sys.stderr)
+            return 1
+
+    print("Installed Explorer entry: ONE-CLICK-PRINT-TEST")
+    return 0
+
+
+def uninstall_context_menu() -> int:
+    """Remove Explorer context-menu entry for folder background."""
+    menu_key = r"HKCU\Software\Classes\Directory\Background\shell\ONE-CLICK-PRINT-TEST"
+    result = subprocess.run(
+        ["reg", "delete", menu_key, "/f"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        stderr = (result.stderr or "").strip()
+        if stderr:
+            print(stderr, file=sys.stderr)
+        else:
+            print("Context-menu entry not found or could not be removed.", file=sys.stderr)
+        return 1
+
+    print("Removed Explorer entry: ONE-CLICK-PRINT-TEST")
+    return 0
+
 def main() -> int:
     """Script entry: validate environment, gather files, print each with the right path.
 
@@ -526,6 +586,11 @@ def main() -> int:
         return 1
 
     args = parse_args()
+
+    if args.install_context:
+        return install_context_menu()
+    if args.uninstall_context:
+        return uninstall_context_menu()
     try:
         print_folder = resolve_print_folder(args.folder, args.pick)
     except FileNotFoundError as e:

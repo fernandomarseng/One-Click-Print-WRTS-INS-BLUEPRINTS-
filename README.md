@@ -11,8 +11,8 @@ This project prints all supported files from one folder (non-recursive), either:
 
 - `one_click_print.py` - main script.
 - `Run One-Click Print.bat` - launcher you can double-click, run from cmd, or drag/drop a folder onto.
-- `Install Context Menu (Show More Options).bat` - adds a File Explorer empty-space right-click entry.
-- `Uninstall Context Menu (Show More Options).bat` - removes that entry.
+- `Install Context Menu ONE-CLICK-PRINT-TEST.bat` - adds a File Explorer empty-space right-click entry.
+- `Uninstall Context Menu ONE-CLICK-PRINT-TEST.bat` - removes that entry.
 - `requirements.txt` - Python dependencies.
 
 ## Setup
@@ -38,6 +38,8 @@ This project prints all supported files from one folder (non-recursive), either:
 
 - `python one_click_print.py "D:\Jobs\Today"`
 - `python one_click_print.py --pick`
+- `.\Run One-Click Print.bat --install-context`
+- `.\Run One-Click Print.bat --uninstall-context`
 
 ### Optional environment variable
 
@@ -47,13 +49,13 @@ This project prints all supported files from one folder (non-recursive), either:
 
 ### Option D: Add to Explorer "Show more options"
 
-1. Run `Install Context Menu (Show More Options).bat` once.
+1. Run `Install Context Menu ONE-CLICK-PRINT-TEST.bat` once.
 2. In File Explorer, open any folder.
 3. Right-click on empty space in the folder.
 4. Click `Show more options`.
-5. Click `ONE-CLICK-PRINT-GENERAL`.
+5. Click `ONE-CLICK-PRINT-TEST`.
 
-To remove it later, run `Uninstall Context Menu (Show More Options).bat`.
+To remove it later, run `Uninstall Context Menu ONE-CLICK-PRINT-TEST.bat`.
 
 ### Option E: Manual Registry Editor setup (no installer script, Recommended)
 If you prefer to add the right-click entry manually:
